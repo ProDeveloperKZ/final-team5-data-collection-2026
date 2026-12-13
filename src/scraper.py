@@ -69,7 +69,7 @@ def parse_review(card):
 
 def scrape_game_reviews(page, slug):
     """Open the game's reviews page, scroll to load more, parse all cards."""
-    page.goto(f"{BASE_URL}/games/{slug}/reviews/liked/")
+    page.goto(f"{BASE_URL}/games/{slug}/reviews/liked/", wait_until="domcontentloaded")
     page.wait_for_selector(".review-card")        # reviews are loaded by JS
 
     prev_count = 0
@@ -100,7 +100,11 @@ def run_scraper(games=None, headless=False):
         # headless=False: the site blocks headless browsers (BotStopper)
         browser = p.chromium.launch(headless=headless)
         page = browser.new_page()
-        page.set_default_timeout(60000)           # 60 s, gives time for the bot check
+        page.route(
+            "**/*.{png,jpg,jpeg,webp,gif,woff,woff2}",
+            lambda route: route.abort(),
+            )
+        page.set_default_timeout(120000)           # 60 s, gives time for the bot check
 
         for slug in games:
             try:
